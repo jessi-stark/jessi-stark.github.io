@@ -1,33 +1,39 @@
-import { BackgroundSyncPlugin } from "workbox-background-sync";
-import { clientsClaim, skipWaiting } from 'workbox-core'
-import { registerRoute } from 'workbox-routing'
-import { NetworkFirst, NetworkOnly } from 'workbox-strategies'
-
-
-registerRoute(
-  ({ url, request }) =>
-    request.method === 'GET' && url.href ===  "/\/googleapis\/.*\/*.json/",
-  new NetworkFirst({
-    cacheName: 'listKeeperCache',
-  })
+importScripts(
+  'https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js'
 );
 
-const bgSyncPlugin = new BackgroundSyncPlugin('listKeeperQueue', {
-  maxRetentionTime: 24 * 60,
-});
+if (workbox) {
+  const { registerRoute } = workbox.routing;
+  const { NetworkFirst, NetworkOnly } = workbox.strategies;
+  const { BackgroundSyncPlugin } = workbox.backgroundSync;
+  const { clientsClaim } = workbox.core;
 
-const mutationStrategy = new NetworkOnly({
-  plugins: [bgSyncPlugin],
-});
+  self.skipWaiting();
+  clientsClaim();
 
-for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+
   registerRoute(
     ({ url, request }) =>
-      request.method === method && url.href ===  "/\/googleapis\/.*\/*.json/",
-    mutationStrategy,
-    method
+      request.method === 'GET' && url.href ===  "/\/googleapis\/.*\/*.json/",
+    new NetworkFirst({
+      cacheName: 'listKeeperCache',
+    })
   );
-}
 
-skipWaiting()
-clientsClaim()
+  const bgSyncPlugin = new BackgroundSyncPlugin('listKeeperQueue', {
+    maxRetentionTime: 24 * 60,
+  });
+
+  const mutationStrategy = new NetworkOnly({
+    plugins: [bgSyncPlugin],
+  });
+
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    registerRoute(
+      ({ url, request }) =>
+        request.method === method && url.href ===  "/\/googleapis\/.*\/*.json/",
+      mutationStrategy,
+      method
+    );
+  }
+}
