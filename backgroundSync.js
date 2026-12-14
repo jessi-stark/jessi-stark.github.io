@@ -14,7 +14,7 @@ if (workbox) {
 
   registerRoute(
     ({ url, request }) =>
-      request.method === 'GET' && url.href ===  "/\/googleapis\/.*\/*.json/",
+      request.method === 'GET' && url.href ===  "/\/script.google.com\/*\/exec",
     new NetworkFirst({
       cacheName: 'listKeeperCache',
     })
@@ -31,7 +31,7 @@ if (workbox) {
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     registerRoute(
       ({ url, request }) =>
-        request.method === method && url.href ===  "/\/googleapis\/.*\/*.json/",
+        request.method === method && url.href ===  "/\/script.google.com\/*\/exec",
       mutationStrategy,
       method
     );
